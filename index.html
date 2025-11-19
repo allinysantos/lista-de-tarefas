@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas Interativa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #45a049;
+            --secondary: #2196F3;
+            --danger: #f44336;
+            --danger-dark: #d32f2f;
+            --light: #f5f5f5;
+            --dark: #333;
+            --gray: #888;
+            --border-radius: 8px;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 600px;
+            transition: var(--transition);
+        }
+
+        h1 {
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-area {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            margin-top: 5px;
+        }
+
+        #totalTasks .stat-value {
+            color: var(--secondary);
+        }
+
+        #completedTasks .stat-value {
+            color: var(--primary);
+        }
+
+        #pendingTasks .stat-value {
+            color: var(--danger);
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            background-color: #f9f9f9;
+        }
+
+        li:hover {
+            background-color: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            margin-right: 12px;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        .task-text {
+            flex: 1;
+            margin-left: 5px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+
+        .delete-btn {
+            background-color: var(--danger);
+            padding: 8px 12px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger-dark);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            background-color: transparent;
+            color: var(--dark);
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            .input-area {
+                flex-direction: column;
+            }
+            
+            button {
+                justify-content: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filters {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        li {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* Barra de rolagem personalizada */
+        ul::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ul::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ul::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ul::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-tasks"></i> Minha Lista de Tarefas</h1>
+        
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="Digite uma nova tarefa...">
+            <button id="addBtn">
+                <i class="fas fa-plus"></i> Adicionar
+            </button>
+        </div>
+        
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="pending">Pendentes</button>
+            <button class="filter-btn" data-filter="completed">Concluídas</button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item" id="totalTasks">
+                <span>Total</span>
+                <span class="stat-value">0</span>
+            </div>
+            <div class="stat-item" id="completedTasks">
+                <span>Concluídas</span>
+                <span class="stat-value">0</span>
+            </div>
+            <div class="stat-item" id="pendingTasks">
+                <span>Pendentes</span>
+                <span class="stat-value">0</span>
+            </div>
+        </div>
+        
+        <ul id="taskList">
+            <!-- As tarefas serão adicionadas aqui via JavaScript -->
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <p>Nenhuma tarefa adicionada ainda</p>
+                <p>Adicione uma tarefa para começar!</p>
+            </div>
+        </ul>
+    </div>
+
+    <script>
+        // Selecionando elementos do DOM
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+        const totalTasksSpan = document.getElementById('totalTasks').querySelector('.stat-value');
+        const completedTasksSpan = document.getElementById('completedTasks').querySelector('.stat-value');
+        const pendingTasksSpan = document.getElementById('pendingTasks').querySelector('.stat-value');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        
+        // Array para armazenar as tarefas
+        let tasks = [];
+        let currentFilter = 'all';
+        
+        // Função para adicionar uma nova tarefa
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            if (taskText === '') {
+                showNotification('Por favor, digite uma tarefa!', 'error');
+                return;
+            }
+            
+            // Criar objeto da tarefa
+            const task = {
+                id: Date.now(), // ID único baseado no timestamp
+                text: taskText,
+                completed: false,
+                createdAt: new Date()
+            };
+            
+            // Adicionar ao array
+            tasks.push(task);
+            
+            // Limpar o campo de entrada
+            taskInput.value = '';
+            
+            // Atualizar a interface
+            renderTasks();
+            updateStats();
+            showNotification('Tarefa adicionada com sucesso!', 'success');
+        }
+        
+        // Função para renderizar as tarefas na lista
+        function renderTasks() {
+            // Limpar a lista
+            taskList.innerHTML = '';
+            
+            // Filtrar tarefas baseado no filtro atual
+            let filteredTasks = tasks;
+            if (currentFilter === 'pending') {
+                filteredTasks = tasks.filter(task => !task.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = tasks.filter(task => task.completed);
+            }
+            
+            // Se não houver tarefas, mostrar estado vazio
+            if (filteredTasks.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-state';
+                
+                let message = '';
+                if (currentFilter === 'all') {
+                    message = '<i class="fas fa-clipboard-list"></i><p>Nenhuma tarefa adicionada ainda</p><p>Adicione uma tarefa para começar!</p>';
+                } else if (currentFilter === 'pending') {
+                    message = '<i class="fas fa-check-circle"></i><p>Nenhuma tarefa pendente</p><p>Parabéns! Você concluiu todas as tarefas.</p>';
+                } else if (currentFilter === 'completed') {
+                    message = '<i class="fas fa-hourglass-half"></i><p>Nenhuma tarefa concluída</p><p>Complete algumas tarefas para vê-las aqui.</p>';
+                }
+                
+                emptyMsg.innerHTML = message;
+                taskList.appendChild(emptyMsg);
+                return;
+            }
+            
+            // Adicionar cada tarefa à lista
+            filteredTasks.forEach(task => {
+                const li = document.createElement('li');
+                
+                // Checkbox para marcar como concluída
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'task-checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+                
+                // Texto da tarefa
+                const taskText = document.createElement('span');
+                taskText.className = 'task-text';
+                taskText.textContent = task.text;
+                if (task.completed) {
+                    taskText.classList.add('completed');
+                }
+                
+                // Botão para excluir
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+                
+                // Montar o elemento da lista
+                li.appendChild(checkbox);
+                li.appendChild(taskText);
+                li.appendChild(deleteBtn);
+                
+                // Adicionar à lista
+                taskList.appendChild(li);
+            });
+        }
+        
+        // Função para alternar o status de conclusão de uma tarefa
+        function toggleTask(taskId) {
+            tasks = tasks.map(task => {
+                if (task.id === taskId) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            renderTasks();
+            updateStats();
+            
+            const task = tasks.find(t => t.id === taskId);
+            if (task.completed) {
+                showNotification('Tarefa marcada como concluída!', 'success');
+            }
+        }
+        
+        // Função para excluir uma tarefa
+        function deleteTask(taskId) {
+            if (confirm('Tem certeza que deseja excluir esta tarefa?')) {
+                tasks = tasks.filter(task => task.id !== taskId);
+                renderTasks();
+                updateStats();
+                showNotification('Tarefa excluída com sucesso!', 'info');
+            }
+        }
+        
+        // Função para atualizar as estatísticas
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = total - completed;
+            
+            totalTasksSpan.textContent = total;
+            completedTasksSpan.textContent = completed;
+            pendingTasksSpan.textContent = pending;
+        }
+        
+        // Função para mostrar notificações
+        function showNotification(message, type) {
+            // Remover notificação anterior se existir
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Criar nova notificação
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            // Estilizar a notificação
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            
+            // Definir cor baseada no tipo
+            if (type === 'success') {
+                notification.style.backgroundColor = 'var(--primary)';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = 'var(--danger)';
+            } else {
+                notification.style.backgroundColor = 'var(--secondary)';
+            }
+            
+            // Adicionar ao documento
+            document.body.appendChild(notification);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Adicionar estilos de animação para notificações
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Event Listeners
+        addBtn.addEventListener('click', addTask);
+        
+        // Permitir adicionar tarefa pressionando Enter
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+        
+        // Filtros
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remover classe active de todos os botões
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Adicionar classe active ao botão clicado
+                btn.classList.add('active');
+                // Atualizar filtro atual
+                currentFilter = btn.getAttribute('data-filter');
+                // Renderizar tarefas com o novo filtro
+                renderTasks();
+            });
+        });
+        
+        // Inicializar a interface
+        updateStats();
+    </script>
+</body>
+</html>
